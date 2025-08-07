@@ -81,8 +81,7 @@ const handleTokenExpirationAndReconnect = async () => {
     console.log("🔑 토큰 만료 감지 → refresh 시도");
     const res = await axiosInstance.post("/auth/refresh");
     const newAccessToken = res.data.data.accessToken;
-    console.log(res);
-    console.log(newAccessToken);
+
     useAuthStore.getState().setAccessToken(newAccessToken);
 
     // 소켓 재연결

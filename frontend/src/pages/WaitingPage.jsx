@@ -1,6 +1,5 @@
 // src/pages/WaitingPage.jsx
 
-// 방정보 받아오기 위해서서
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import handleWaitingMessage from "../sockets/waiting/handleWaitingMessage";
@@ -55,7 +54,7 @@ const WaitingPage = () => {
       case "SKETCHRELAY":
         return bgSketchRelay;
       default:
-        return bgImage; // 기본 배경
+        return bgImage;
     }
   };
 
@@ -66,7 +65,6 @@ const WaitingPage = () => {
 
   useEffect(() => {
     const isActualBrowserRefresh = () => {
-      // Performance Navigation API로 새로고침 감지
       let isReloadType = false;
       if (
         performance.navigation &&
@@ -81,7 +79,6 @@ const WaitingPage = () => {
         isReloadType = navEntry.type === "reload";
       }
 
-      // sessionStorage로 정상 입장 여부 확인
       const isNormalEntry =
         sessionStorage.getItem("waitingPageNormalEntry") === "true";
 
@@ -90,20 +87,46 @@ const WaitingPage = () => {
 
     if (isActualBrowserRefresh()) {
       console.log("🔄 브라우저 새로고침 감지 - 상태 초기화 후 로비로 이동");
-      // 로비로 이동
       navigate("/home", { replace: true });
       return;
     }
 
-    // 정상 입장 표시 제거 (한 번만 사용)
     sessionStorage.removeItem("waitingPageNormalEntry");
   }, [navigate]);
 
-  // WebSocket 메시지 수신 처리
+  // ❗ 새로고침(F5, Ctrl+R) 또는 뒤로가기 시 모달 띄우기 기능 (기본 비활성화)
+
+  // useEffect(() => {
+  //   window.history.pushState(null, "", location.pathname);
+
+  //   const handlePopState = (e) => {
+  //     e.preventDefault();
+  //     console.log("🔙 뒤로가기 감지됨");
+  //     setIsExitModalOpen(true);
+  //     window.history.pushState(null, "", location.pathname);
+  //   };
+
+  //   const handleKeyDown = (e) => {
+  //     if (e.key === "F5" || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+  //       e.preventDefault();
+  //       console.log("🔄 새로고침 감지됨");
+  //       setIsExitModalOpen(true);
+  //     }
+  //   };
+
+  //   window.addEventListener("popstate", handlePopState);
+  //   window.addEventListener("keydown", handleKeyDown);
+
+  //   return () => {
+  //     window.removeEventListener("popstate", handlePopState);
+  //     window.removeEventListener("keydown", handleKeyDown);
+  //   };
+  // }, [location.pathname]);
+
+
   useEffect(() => {
     if (!user) return;
 
-    // waiting 관련 핸들러 업데이트
     updateHandlers({
       user,
       room,
@@ -114,7 +137,6 @@ const WaitingPage = () => {
     });
 
     return () => {
-      // 컴포넌트 언마운트 시 핸들러 정리
       updateHandlers({
         user: null,
         room: null,
@@ -125,7 +147,6 @@ const WaitingPage = () => {
     };
   }, [user, room, navigate]);
 
-  // 팀, 준비 관련
   useEffect(() => {
     if (!room || !user) return;
 
@@ -141,28 +162,22 @@ const WaitingPage = () => {
     setIsReady(me?.status === "READY");
   }, [room, user]);
 
-  // emit & navigate 로직
-  // 방 나가기
   const handleLeaveRoom = () => emitLeaveRoom({ roomId: room.id });
 
-  // 게임 시작
   const handleStartGame = () => {
     emitStartGame({ roomId: room.id });
   };
 
-  // 팀 변경
   const handleTeamToggle = () => {
     if (!team) return;
     emitTeamChange({ roomId: room.id, curTeam: team });
   };
 
-  // 준비 변경
   const handleReadyToggle = () => {
     emitReadyChange({ roomId: room.id, team });
     setIsReady(!isReady);
   };
 
-  // 강퇴 (네)누르면
   const handleKickConfirm = () => {
     emitForceRemove({
       roomId: room.id,
@@ -173,21 +188,16 @@ const WaitingPage = () => {
     setKickModalOpen(false);
   };
 
-  // 게임 타입 변경
   const handleGameTypeChange = (selectedType) => {
     if (selectedType !== room?.gameType) {
       emitGameTypeChange({ roomId: room.id, requestGameType: selectedType });
     }
   };
 
-  // 유저 카드 리스트
   const MAX_USERS = 6;
   const userSlots = room
     ? (() => {
-        // RED와 BLUE를 그대로 합침 (순서 보존)
         const allUsers = [...room.RED, ...room.BLUE];
-
-        //  그대로 순서대로 카드 정보 생성
         const combinedUsers = allUsers.map((u) => ({
           userId: u.id,
           userNickname: u.nickname,
@@ -196,27 +206,21 @@ const WaitingPage = () => {
           isHost: room.master?.id === u.id,
           repImg: u.repImg,
         }));
-
-        // 빈 슬롯 채우기
         while (combinedUsers.length < MAX_USERS) {
           combinedUsers.push(null);
         }
-
         return combinedUsers;
       })()
     : Array(MAX_USERS).fill(null);
 
-  // 게임 시작 버튼 활성화 조건
   const isStartEnabled =
     isHost &&
     room?.RED.length === 3 &&
     room?.BLUE.length === 3 &&
     [...room.RED, ...room.BLUE].every((u) => u.status === "READY");
 
-  // UI
   return (
     <div className="flex flex-row h-screen">
-      {/* 유저와 설정 관련 */}
       <section
         className="basis-3/4 flex flex-col"
         style={{
@@ -239,8 +243,6 @@ const WaitingPage = () => {
             </h1>
             <div className="flex flex-row gap-2 items-center">
               <p className=" text-sm">게임 선택:</p>
-
-              {/* 게임 타입 토글 버튼 */}
               <GameTypeToggleButton
                 gameType={room?.gameType}
                 onToggle={handleGameTypeChange}
@@ -284,7 +286,6 @@ const WaitingPage = () => {
         </div>
       </section>
 
-      {/* 채팅과 카메라 */}
       <section className="basis-1/4 flex flex-col bg-rose-300">
         <div className="basis-1/8 m-4 flex justify-end items-center">
           <ModalButton
