@@ -5,11 +5,6 @@ import cleanupLiveKit from "../../utils/cleanupLiveKit";
 export default async function handleGameMessage(msg, handlers) {
   console.log("🟢 게임 메시지 수신:", msg);
   const { type } = msg;
-  const {
-    setRoom,
-    setTeam,
-    setIsReady,
-  } = useGameStore.getState();
   switch (type) {
     // -----------------------------
     // 응답(Response) 메시지
@@ -72,7 +67,6 @@ export default async function handleGameMessage(msg, handlers) {
       // }
 
       // console.log("📍 초기화 이후 상태");
-      // handleWaitingMessage(msg, handlers); // setroom을 위한
       handlers?.onWaitingGameOver?.(msg);
       break;
 
