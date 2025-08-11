@@ -14,8 +14,9 @@ const FriendList = ({ friends = [], onRemoveFriend }) => {
               key={idx}
               friendId={friend.userId}
               nickname={friend.nickname}
-              characterName={friend.characterName}
-              isOnline={friend.status === 'ACTIVE'}
+              characterName={friend.repCharacter.characterName}
+              status = {friend.status} // ACTIVE, BLOCKED, DELETED 친구 관계간의 상태이지 온라인의 상태 X
+              isOnline={friend.online === true}
               onRemoveFriend={onRemoveFriend}
             />
           )
