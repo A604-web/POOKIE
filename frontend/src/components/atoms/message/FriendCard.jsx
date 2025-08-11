@@ -10,7 +10,7 @@ import RightButton from '../button/RightButton'
 import SendMessageModal from './SendMessageModal'
 import { useState } from 'react'
 
-const FriendCard = ({ characterName, nickname, isOnline, friendId, onRemoveFriend}) => {
+const FriendCard = ({ characterName, nickname, status, isOnline, friendId, onRemoveFriend}) => {
 
   // 쪽지보내기 모달 상태
   const [isModalOpen, setIsModalOpen] = useState(false)
