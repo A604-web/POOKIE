@@ -220,7 +220,7 @@ public class InGameService {
         // 현재 대기방의 현재 라운드
         int nowRound = room.getRound();
         // 1. 게임 끝
-        if(nowRound == 3) { // 더 이상 진행 불가
+        if(nowRound == (room.getGameType().equals(RoomStateDto.GameType.SAMEPOSE) ? 3 : 1)) { // 더 이상 진행 불가
             log.info("Room {} Game Over", room.getRoomId());
             // Client response msg
             Map<String, Object> gameResult = room.gameOver();
