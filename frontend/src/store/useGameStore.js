@@ -277,6 +277,12 @@ const useGameStore = create((set, get) => ({
             if (data.answer) {
                 set({ isCorrectModalOpen: true });
                 setTimeout(() => set({ isCorrectModalOpen: false }), 500);
+                setTimeout(() => {
+                    set({ isCorrectModalOpen: false });
+                    if (!get().isTimerEnd) {
+                        get().setGameTimerEnd({ reason : "CORRECT" });
+                    }
+                }, 500);
             } else {
                 set({ isWrongModalOpen: true });
                 setTimeout(() => set({ isWrongModalOpen: false }), 500);
