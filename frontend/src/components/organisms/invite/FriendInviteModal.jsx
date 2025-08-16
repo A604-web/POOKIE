@@ -1,3 +1,5 @@
+// 친구 초대 모달 
+
 // src/components/organisms/waiting/FriendInviteModal.jsx
 import { useEffect, useState } from "react";
 import axiosInstance from "../../../lib/axiosInstance";
